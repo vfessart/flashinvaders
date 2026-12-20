@@ -78,6 +78,46 @@
     --accent-tint:rgba(219,62,49,.06);
     --purple-glow:rgba(165,42,32,.35);
   }
+  html[data-theme="noel"]{
+    --bg:#08170f;
+    --bg-glow:#17452e;
+    --panel:#0f2619;
+    --panel2:#143122;
+    --border:#2c5a3f;
+    --text:#f4efe4;
+    --muted:#9bb8a5;
+    --green:#ff4d5e;
+    --green-dim:#9c2a36;
+    --purple:#ffd166;
+    --purple-dim:#8a6b1e;
+    --cell-0:#143122;
+    --cell-1:#1d5a36;
+    --cell-2:#2a8a4f;
+    --cell-3:#3fc06c;
+    --cell-4:#6dff9c;
+    --accent-text:#ffffff;
+    --accent-glow:rgba(255,77,94,.45);
+    --accent-tint:rgba(255,77,94,.06);
+    --purple-glow:rgba(255,209,102,.35);
+  }
+  /* Neige douce (theme Noel uniquement), desactivee si "reduire les animations" */
+  html[data-theme="noel"] body::before{
+    content:""; position:fixed; inset:-100px 0 0 0; z-index:0; pointer-events:none;
+    background-image:
+      radial-gradient(2px 2px at 20px 30px, #fff, transparent),
+      radial-gradient(2px 2px at 90px 120px, rgba(255,255,255,.85), transparent),
+      radial-gradient(3px 3px at 160px 60px, rgba(255,255,255,.9), transparent),
+      radial-gradient(2px 2px at 230px 180px, rgba(255,255,255,.8), transparent),
+      radial-gradient(3px 3px at 300px 90px, #fff, transparent),
+      radial-gradient(2px 2px at 60px 210px, rgba(255,255,255,.75), transparent);
+    background-size:340px 260px;
+    opacity:.55;
+    animation:noel-snow 22s linear infinite;
+  }
+  @keyframes noel-snow{ from{ background-position:0 0; } to{ background-position:-60px 260px; } }
+  @media (prefers-reduced-motion:reduce){
+    html[data-theme="noel"] body::before{ animation:none; }
+  }
   *{box-sizing:border-box;}
   body{
     margin:0;
@@ -104,6 +144,22 @@
     box-shadow:0 4px 14px rgba(0,0,0,.25);
   }
   .theme-toggle:hover{ border-color:var(--green); }
+  .theme-menu{ position:relative; }
+  .theme-list{
+    position:absolute; top:calc(100% + 8px); right:0; margin:0; padding:6px;
+    list-style:none; min-width:210px; z-index:70;
+    background:var(--panel); border:1px solid var(--border); border-radius:12px;
+    box-shadow:0 10px 30px rgba(0,0,0,.4);
+  }
+  .theme-list[hidden]{ display:none; }
+  .theme-list li{
+    display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:8px;
+    cursor:pointer; font-size:14px; color:var(--text); white-space:nowrap;
+  }
+  .theme-list li:hover, .theme-list li:focus{ background:var(--panel2); outline:none; }
+  .theme-list li[aria-selected="true"]{ color:var(--green); font-weight:600; }
+  .theme-list li .tick{ margin-left:auto; visibility:hidden; }
+  .theme-list li[aria-selected="true"] .tick{ visibility:visible; }
   .refresh-btn{
     background:var(--panel); border:1px solid var(--border); color:var(--text);
     width:38px; height:38px; border-radius:50%; cursor:pointer;
@@ -260,7 +316,10 @@
 <div class="top-actions">
   <button type="button" class="share-btn" id="shareBtn" title="Partager" aria-label="Partager"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 12H5a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-2-2h-1"/></svg>Partager</button>
   <button type="button" class="refresh-btn" id="refreshBtn" title="Rafraîchir" aria-label="Rafraîchir"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
-  <button type="button" class="theme-toggle" id="themeToggle" title="Changer de thème" aria-label="Changer de thème"></button>
+  <div class="theme-menu" id="themeMenu">
+    <button type="button" class="theme-toggle" id="themeToggle" title="Changer de thème" aria-label="Changer de thème" aria-haspopup="listbox" aria-expanded="false"></button>
+    <ul class="theme-list" id="themeList" role="listbox" aria-label="Thèmes" hidden></ul>
+  </div>
 </div>
 
 <header>
@@ -355,23 +414,47 @@
 
 <script>
 const THEME_KEY = "flashinvaders-theme";
-const THEME_ORDER = ["dark", "light", "bo"];
-const THEME_ICON = { dark: "🌙", light: "☀️", bo: "🏉" };
-const THEME_TITLE = { dark: "Thème sombre", light: "Thème clair", bo: "Thème Biarritz Olympique" };
+const THEME_ORDER = ["dark", "light", "bo", "noel"];
+const THEME_ICON = { dark: "🌙", light: "☀️", bo: "🏉", noel: "🎄" };
+const THEME_TITLE = { dark: "Thème sombre", light: "Thème clair", bo: "Thème Biarritz Olympique", noel: "Thème de Noël" };
+const themeBtn = document.getElementById("themeToggle");
+const themeList = document.getElementById("themeList");
+const THEME_LABEL = { dark: "Sombre", light: "Clair", bo: "Biarritz Olympique", noel: "Noël" };
+THEME_ORDER.forEach(t => {
+  const li = document.createElement("li");
+  li.setAttribute("role", "option");
+  li.tabIndex = 0;
+  li.dataset.theme = t;
+  li.innerHTML = '<span>' + THEME_ICON[t] + '</span><span>' + THEME_LABEL[t] + '</span><span class="tick">✓</span>';
+  themeList.appendChild(li);
+});
+function setMenu(open){
+  themeList.hidden = !open;
+  themeBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  if (open) { const sel = themeList.querySelector('[aria-selected="true"]'); if (sel) sel.focus(); }
+}
 function applyTheme(theme){
   if (!THEME_ORDER.includes(theme)) theme = "dark";
   document.documentElement.setAttribute("data-theme", theme);
-  const btn = document.getElementById("themeToggle");
-  btn.textContent = THEME_ICON[theme];
-  btn.title = THEME_TITLE[theme] + " — cliquer pour changer";
+  themeBtn.textContent = THEME_ICON[theme];
+  themeBtn.title = THEME_TITLE[theme] + " — cliquer pour choisir un thème";
+  themeList.querySelectorAll("li").forEach(li => li.setAttribute("aria-selected", li.dataset.theme === theme ? "true" : "false"));
   localStorage.setItem(THEME_KEY, theme);
 }
 applyTheme(localStorage.getItem(THEME_KEY) || "dark");
-document.getElementById("themeToggle").addEventListener("click", () => {
-  const cur = document.documentElement.getAttribute("data-theme");
-  const next = THEME_ORDER[(THEME_ORDER.indexOf(cur) + 1) % THEME_ORDER.length];
-  applyTheme(next);
+themeBtn.addEventListener("click", e => { e.stopPropagation(); setMenu(themeList.hidden); });
+themeList.addEventListener("click", e => {
+  const li = e.target.closest("li");
+  if (li) { applyTheme(li.dataset.theme); setMenu(false); themeBtn.focus(); }
 });
+themeList.addEventListener("keydown", e => {
+  const items = [...themeList.querySelectorAll("li")], i = items.indexOf(document.activeElement);
+  if (e.key === "ArrowDown") { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+  else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); document.activeElement.click(); }
+});
+document.addEventListener("click", e => { if (!themeList.hidden && !e.target.closest("#themeMenu")) setMenu(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !themeList.hidden) { setMenu(false); themeBtn.focus(); } });
 
 // Bouton "Rafraichir" : recharge la page (visible sur mobile, voir CSS).
 document.getElementById("refreshBtn").addEventListener("click", () => location.reload());
