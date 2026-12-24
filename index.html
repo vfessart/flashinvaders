@@ -144,6 +144,44 @@
     html[data-theme="noel"] body::before, html[data-theme="noel"] body::after{ animation:none; }
     html[data-theme="noel"]::after{ left:12px; }
   }
+  /* Theme "Apple" : suit le reglage clair/sombre du systeme. Valeurs issues des
+     Human Interface Guidelines (couleurs systeme, police systeme, cibles >= 44 px,
+     pas de halo/neon). Texte >= 4.5:1 sauf grands titres (>= 3:1). */
+  html[data-theme="apple"]{
+    color-scheme:light dark;
+    --bg:#f2f2f7; --bg-glow:#f2f2f7;
+    --panel:#ffffff; --panel2:#f2f2f7;
+    --border:#d1d1d6;
+    --text:#000000; --muted:rgba(60,60,67,.73);
+    --green:#0071ec; --green-dim:#5aa8ff;
+    --purple:#5e5ce6; --purple-dim:#c7c6f5;
+    --cell-0:#e5e5ea; --cell-1:#c8efd4; --cell-2:#86d9a0; --cell-3:#34c759; --cell-4:#008932;
+    --accent-text:#ffffff;
+    --accent-glow:transparent; --accent-tint:rgba(0,113,236,.07); --purple-glow:transparent;
+  }
+  @media (prefers-color-scheme:dark){
+    html[data-theme="apple"]{
+      --bg:#000000; --bg-glow:#000000;
+      --panel:#1c1c1e; --panel2:#2c2c2e;
+      --border:#38383a;
+      --text:#ffffff; --muted:rgba(235,235,245,.6);
+      --green:#0974df; --green-dim:#0a4a94;
+      --purple:#7d7aff; --purple-dim:#3a3a8c;
+      --cell-0:#2c2c2e; --cell-1:#0e3a1f; --cell-2:#14502a; --cell-3:#1a6f31; --cell-4:#1f8238;
+      --accent-tint:rgba(10,132,255,.12);
+    }
+  }
+  html[data-theme="apple"] body{
+    font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background:var(--bg);
+  }
+  html[data-theme="apple"] header h1{ text-shadow:none; letter-spacing:-0.02em; font-weight:700; }
+  html[data-theme="apple"] .invaders-row{ filter:none; opacity:1; }
+  html[data-theme="apple"] .theme-toggle, html[data-theme="apple"] .refresh-btn,
+  html[data-theme="apple"] .share-btn{ box-shadow:none; height:44px; }
+  html[data-theme="apple"] .theme-toggle, html[data-theme="apple"] .refresh-btn{ width:44px; }
+  html[data-theme="apple"] .theme-list{ box-shadow:0 8px 28px rgba(0,0,0,.18); border-radius:14px; }
+  html[data-theme="apple"] .theme-list li{ min-height:44px; }
   *{box-sizing:border-box;}
   body{
     margin:0;
@@ -440,12 +478,12 @@
 
 <script>
 const THEME_KEY = "flashinvaders-theme";
-const THEME_ORDER = ["dark", "light", "bo", "noel"];
-const THEME_ICON = { dark: "🌙", light: "☀️", bo: "🏉", noel: "🎅" };
-const THEME_TITLE = { dark: "Thème sombre", light: "Thème clair", bo: "Thème Biarritz Olympique", noel: "Thème de Noël" };
+const THEME_ORDER = ["dark", "light", "bo", "noel", "apple"];
+const THEME_ICON = { dark: "🌙", light: "☀️", bo: "🏉", noel: "🎅", apple: "🍎" };
+const THEME_TITLE = { dark: "Thème sombre", light: "Thème clair", bo: "Thème Biarritz Olympique", noel: "Thème de Noël", apple: "Thème Apple (clair/sombre auto)" };
 const themeBtn = document.getElementById("themeToggle");
 const themeList = document.getElementById("themeList");
-const THEME_LABEL = { dark: "Sombre", light: "Clair", bo: "Biarritz Olympique", noel: "Noël" };
+const THEME_LABEL = { dark: "Sombre", light: "Clair", bo: "Biarritz Olympique", noel: "Noël", apple: "Apple (auto)" };
 THEME_ORDER.forEach(t => {
   const li = document.createElement("li");
   li.setAttribute("role", "option");
